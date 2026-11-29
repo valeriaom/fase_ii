@@ -1,4 +1,6 @@
 from functools import lru_cache
+from time import perf_counter
+from mlops.operations import record,get_metrics
 from pathlib import Path
 import json
 import joblib
@@ -57,3 +59,20 @@ def predict(payload:Features):
     level='alto' if probability>=.65 else 'medio' if probability>=.35 else 'bajo'
     return {'probabilidad_salida':round(probability,6),'nivel_riesgo':level,'requiere_revision':level!='bajo',
             'model_version':meta['model_version'],'aviso':'Estimacion sintetica demostrativa; no utilizar para decisiones sobre clientes'}
+
+
+@api.middleware('http')
+async def audit_and_metrics(request,call_next):
+    started=perf_counter()
+    try:
+        response=await call_next(request)
+    except Exception:
+        record(request.method,request.url.path,500,(perf_counter()-started)*1000)
+        raise
+    record(request.method,request.url.path,response.status_code,(perf_counter()-started)*1000)
+    return response
+
+@api.get('/metrics')
+def metrics():
+    """Métricas de proceso no persistentes; no registra variables de clientes."""
+    return get_metrics()
