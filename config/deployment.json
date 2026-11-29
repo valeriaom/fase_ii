@@ -1,0 +1,1 @@
+{"application":"portabilidad-demo","mode":"ephemeral-simulation","port":8080,"health_path":"/health","predict_path":"/predict","container_tag":"portabilidad-demo:ci","model_policy":"synthetic-only","deployment_target":"GitHub Actions isolated Docker runner","cloud_production_enabled":false}
