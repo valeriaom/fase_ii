@@ -4,6 +4,8 @@ WORKDIR /srv
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home appuser
 COPY training ./training
+COPY mlops ./mlops
+COPY config ./config
 RUN python -m training.pipeline
 COPY app ./app
 USER appuser
